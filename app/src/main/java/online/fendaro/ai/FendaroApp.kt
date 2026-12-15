@@ -15,6 +15,7 @@ import online.fendaro.ai.code.JsSandboxRunner
 import online.fendaro.ai.code.RemoteCodeRunner
 import online.fendaro.ai.core.ConnectivityObserver
 import online.fendaro.ai.core.KeystoreCipher
+import online.fendaro.ai.core.TextCipher
 import online.fendaro.ai.data.db.AppDatabase
 import online.fendaro.ai.data.prefs.SettingsRepository
 import online.fendaro.ai.data.repo.MemoryRepository
@@ -32,10 +33,12 @@ import online.fendaro.ai.voice.TtsPlayer
 import java.util.concurrent.TimeUnit
 
 /** Manual dependency container — no reflection-based DI, keeps startup fast. */
-class AppContainer(val app: Application) {
+class AppContainer(
+    val app: Application,
+    val cipher: TextCipher = KeystoreCipher(),
+    val db: AppDatabase = AppDatabase.build(app),
+) {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
-    val cipher = KeystoreCipher()
-    val db: AppDatabase = AppDatabase.build(app)
     val settings = SettingsRepository(app, cipher, appScope)
     val http: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(15, TimeUnit.SECONDS)
