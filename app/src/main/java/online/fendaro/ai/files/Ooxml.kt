@@ -207,7 +207,9 @@ object XlsxReader {
             val max = cells.lastKey()
             rows += (0..max).map { cells[it] ?: "" }
         }
-        return rows
+        // Excel omits empty trailing cells: pad every row to the table width.
+        val width = rows.maxOfOrNull { it.size } ?: 0
+        return rows.map { r -> if (r.size < width) r + List(width - r.size) { "" } else r }
     }
 
     fun colIndex(letters: String): Int = letters.fold(0) { acc, ch -> acc * 26 + (ch - 'A' + 1) } - 1
