@@ -103,7 +103,8 @@ fun OnboardingScreen(editMode: Boolean, onDone: () -> Unit) {
         return
     }
 
-    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding().imePadding()) {
+    Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize()) {
+    Column(Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
             if (step > 0) LinearProgressIndicator(progress = { step / (STEPS - 1f) }, modifier = Modifier.weight(1f).padding(horizontal = 8.dp))
             else Spacer(Modifier.weight(1f))
@@ -129,6 +130,7 @@ fun OnboardingScreen(editMode: Boolean, onDone: () -> Unit) {
                 Text(when (step) { 0 -> "Get started"; STEPS - 1 -> "Finish"; else -> "Next" })
             }
         }
+    }
     }
 }
 

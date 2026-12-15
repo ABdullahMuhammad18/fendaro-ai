@@ -23,6 +23,8 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import online.fendaro.ai.FendaroApp
 import online.fendaro.ai.MainActivity
@@ -52,6 +54,8 @@ class TaskScheduler(
 ) {
     private val am = context.getSystemService(Context.ALARM_SERVICE) as AlarmManager
     private val dao get() = db.tasks()
+    /** Boot, app start and alarms can arrive together; process them one at a time. */
+    private val lock = Mutex()
 
     fun canExact(): Boolean = Build.VERSION.SDK_INT < 31 || am.canScheduleExactAlarms()
 
@@ -118,7 +122,7 @@ class TaskScheduler(
     }
 
     /** Re-creates every alarm and records occurrences missed while the phone was off. */
-    suspend fun rescheduleAll(reason: String) {
+    suspend fun rescheduleAll(reason: String) = lock.withLock {
         val now = System.currentTimeMillis()
         Log.i("TaskScheduler", "rescheduleAll($reason)")
         for (t in dao.all()) {
@@ -151,7 +155,9 @@ class TaskScheduler(
     }
 
     /** Called by [AlarmReceiver]. */
-    suspend fun onAlarm(taskId: Long, kind: Int, scheduledAt: Long) {
+    suspend fun onAlarm(taskId: Long, kind: Int, scheduledAt: Long) = lock.withLock { onAlarmLocked(taskId, kind, scheduledAt) }
+
+    private suspend fun onAlarmLocked(taskId: Long, kind: Int, scheduledAt: Long) {
         val task = dao.get(taskId) ?: return
         if (!task.enabled) return
         when (kind) {

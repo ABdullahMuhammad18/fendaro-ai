@@ -1,6 +1,16 @@
 package online.fendaro.ai.ui
 
+import android.Manifest
+import android.content.pm.PackageManager
 import android.net.Uri
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalContext
+import androidx.core.content.ContextCompat
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -93,6 +103,16 @@ fun AppRoot(settings: AppSettings, deepLink: MutableStateFlow<String?>, share: M
     val backStack by controller.currentBackStackEntryAsState()
     val route = backStack?.destination?.route.orEmpty()
     val showBar = settings.onboardingDone && tabs.any { route == it.route || route.startsWith(it.route + "?") }
+
+    // Reminders need notifications (Android 13+): ask once, right after setup.
+    val ctx = LocalContext.current
+    val notifPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { }
+    var askedNotif by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(settings.onboardingDone) {
+        if (settings.onboardingDone && !askedNotif && Build.VERSION.SDK_INT >= 33 &&
+            ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+        ) { askedNotif = true; notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS) }
+    }
 
     val link by deepLink.collectAsState()
     LaunchedEffect(link, settings.onboardingDone) {

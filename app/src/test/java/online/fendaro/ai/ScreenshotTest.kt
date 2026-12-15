@@ -10,6 +10,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollTo
 import androidx.navigation.compose.rememberNavController
 import androidx.room.Room
 import androidx.test.core.app.ApplicationProvider
@@ -153,7 +155,7 @@ class ScreenshotTest {
         val cid = seed(app)
         val out = File("build/screenshots").apply { mkdirs() }
 
-        val screens = listOf("01-onboarding", "02-chat", "03-tasks", "04-task-editor", "05-memory", "06-files", "07-create", "08-presentation", "09-chart", "10-models", "11-settings")
+        val screens = listOf("01-onboarding", "02-chat", "03-tasks", "04-task-editor", "05-memory", "06-files", "07-create", "08-presentation", "09-chart", "09b-chart-view", "10-models", "11-settings")
         var current by mutableIntStateOf(0)
         compose.setContent {
             val nav = Nav(rememberNavController())
@@ -168,7 +170,7 @@ class ScreenshotTest {
                         "06-files" -> FilesScreen(nav)
                         "07-create" -> CreateScreen(nav)
                         "08-presentation" -> PresentationScreen(nav, 1)
-                        "09-chart" -> ChartScreen(nav, 2)
+                        "09-chart", "09b-chart-view" -> ChartScreen(nav, 2)
                         "10-models" -> ModelsScreen(nav)
                         "11-settings" -> SettingsScreen(nav)
                     }
@@ -186,6 +188,7 @@ class ScreenshotTest {
             waitFor[name]?.let { text ->
                 runCatching { compose.waitUntil(8_000) { compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() } }
             }
+            if (name == "09b-chart-view") runCatching { compose.onNodeWithText("What the data shows", substring = true).performScrollTo() }
             Thread.sleep(300)
             compose.mainClock.advanceTimeBy(1_000)
             compose.waitForIdle()
