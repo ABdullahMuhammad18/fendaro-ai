@@ -43,6 +43,8 @@ import java.time.LocalDate
 import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
+import online.fendaro.ai.core.AppJson
+import online.fendaro.ai.llm.splitReasoning
 
 @OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
 class ChatViewModel(private val c: AppContainer, initialConversation: Long) : ViewModel() {
@@ -418,7 +420,7 @@ class ChatViewModel(private val c: AppContainer, initialConversation: Long) : Vi
             for (m in messages.value) {
                 when (m.role) {
                     Roles.USER -> append("**You:** ").append(m.content).append("\n\n")
-                    Roles.ASSISTANT -> append("**Fendaro** _(${m.source ?: ""})_:\n\n").append(online.fendaro.ai.llm.splitReasoning(m.content).second).append("\n\n")
+                    Roles.ASSISTANT -> append("**Fendaro** _(${m.source ?: ""})_:\n\n").append(splitReasoning(m.content).second).append("\n\n")
                     Roles.CARD -> ChatCard.decode(m.content)?.let { card ->
                         when (card) {
                             is ChatCard.Info -> append("> ").append(card.title).append(": ").append(card.text.replace("\n", "\n> ")).append("\n\n")
@@ -461,7 +463,7 @@ class ChatViewModel(private val c: AppContainer, initialConversation: Long) : Vi
 
     fun speak(m: MessageEntity) {
         val s = settings.value
-        val problem = c.tts.speak(m.id, online.fendaro.ai.llm.splitReasoning(m.content).second, s.ttsLanguage, s.ttsSpeed)
+        val problem = c.tts.speak(m.id, splitReasoning(m.content).second, s.ttsLanguage, s.ttsSpeed)
         if (problem != null) message.value = problem
     }
 
@@ -471,4 +473,4 @@ class ChatViewModel(private val c: AppContainer, initialConversation: Long) : Vi
 }
 
 /** Typed helper for the task editor: a draft passed as a navigation argument. */
-fun TaskDraft.toArg(): String = Uri.encode(online.fendaro.ai.core.AppJson.encodeToString(TaskDraft.serializer(), this))
+fun TaskDraft.toArg(): String = Uri.encode(AppJson.encodeToString(TaskDraft.serializer(), this))

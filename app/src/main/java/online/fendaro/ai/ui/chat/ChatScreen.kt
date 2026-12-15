@@ -153,6 +153,8 @@ import online.fendaro.ai.ui.components.Share
 import online.fendaro.ai.ui.components.TextInputDialog
 import online.fendaro.ai.voice.SpeechInput
 import java.io.ByteArrayOutputStream
+import online.fendaro.ai.llm.splitReasoning
+import online.fendaro.ai.ui.theme.MonoStyle
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -317,7 +319,7 @@ fun ChatScreen(nav: Nav, initialConversation: Long, share: MutableStateFlow<Inco
                     Text("${r.where} · ${r.millis} ms", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(8.dp))
                     SelectionContainer {
-                        Text((r.output + (r.error?.let { "\n$it" } ?: "")).ifBlank { "(no output)" }, style = online.fendaro.ai.ui.theme.MonoStyle,
+                        Text((r.output + (r.error?.let { "\n$it" } ?: "")).ifBlank { "(no output)" }, style = MonoStyle,
                             modifier = Modifier.heightIn(max = 360.dp).background(MaterialTheme.colorScheme.surfaceContainerLowest).padding(8.dp))
                     }
                 }
@@ -489,9 +491,9 @@ private fun AssistantMessage(
         }
         if (!isStreaming && m.status != MsgStatus.ERROR) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                SmallAction(Icons.Outlined.ContentCopy, "Copy") { clipboard.setText(AnnotatedString(online.fendaro.ai.llm.splitReasoning(m.content).second)) }
+                SmallAction(Icons.Outlined.ContentCopy, "Copy") { clipboard.setText(AnnotatedString(splitReasoning(m.content).second)) }
                 if (speaking) SmallAction(Icons.Outlined.Stop, "Stop reading", onStopSpeak) else SmallAction(Icons.AutoMirrored.Outlined.VolumeUp, "Read aloud", onSpeak)
-                SmallAction(Icons.Outlined.Share, "Share") { Share.text(ctx, online.fendaro.ai.llm.splitReasoning(m.content).second) }
+                SmallAction(Icons.Outlined.Share, "Share") { Share.text(ctx, splitReasoning(m.content).second) }
                 if (isLast && !busy) SmallAction(Icons.Outlined.Refresh, "Regenerate", onRegenerate)
                 if (m.status == MsgStatus.STOPPED) Text("Stopped", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 if (stats?.finish == "length") Text("Reached max length", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
