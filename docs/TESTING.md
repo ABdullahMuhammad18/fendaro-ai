@@ -2,7 +2,7 @@
 
 ## Automated tests (run on every push by GitHub Actions)
 
-`./gradlew testDebugUnitTest` — 45 tests, JVM + Robolectric (Android 14 runtime):
+`./gradlew testDebugUnitTest` — 44 tests, JVM + Robolectric (Android 14 runtime):
 
 | Suite | Tests | What it proves |
 |---|---|---|
@@ -11,7 +11,7 @@
 | `RecurrenceTest` | 11 | day 31 → 28/30, 29 Feb birthdays, start/end dates, past one-offs, intervals, weekly wrap, skip-next, DST wall clock, quiet hours across midnight, descriptions, JSON round-trip |
 | `MemoryCommandsTest` | 6 | spec memory commands, non-commands, birthday parsing, sensitive detection, age from DOB, stated age ageing on birthdays |
 | `FileFormatsTest` | 6 | slide parsing from model output, PPTX well-formed + complete (all parts parse as XML, notes present), DOCX and XLSX round-trips, missing data stays missing, aggregation + factual explanation |
-| `ScreenshotTest` | 1 | renders 12 real screens with seeded data to PNG (see below) |
+| `ScreenshotTest` | 1 | renders 12 real screens (11 screens + scrolled chart) with seeded data to PNG (see below) |
 
 Results for each build are attached to the `debug-latest` GitHub release as `test-report.zip`.
 
