@@ -107,7 +107,7 @@ class SchedulerTest {
         val t = tasks.save(daily("19:30"))
         val past = System.currentTimeMillis() - 2 * 3600_000L
         db.tasks().update(db.tasks().get(t.id)!!.copy(nextRunAt = past))
-        shadowOf(am).scheduledAlarms.toList().forEach { am.cancel(it.operation) } // a reboot clears alarms
+        shadowOf(am).scheduledAlarms.toList().forEach { a -> a.operation?.let { am.cancel(it) } } // a reboot clears alarms
         scheduler.rescheduleAll("boot")
         val runs = db.tasks().observeRuns(t.id).first()
         assertEquals(RunStatus.MISSED, runs.single().status)
@@ -118,7 +118,7 @@ class SchedulerTest {
 
     @Test fun rebootRearmsUpcomingAlarms() = runBlocking {
         val t = tasks.save(daily("07:00"))
-        shadowOf(am).scheduledAlarms.toList().forEach { am.cancel(it.operation) }
+        shadowOf(am).scheduledAlarms.toList().forEach { a -> a.operation?.let { am.cancel(it) } }
         assertTrue(shadowOf(am).scheduledAlarms.isEmpty())
         scheduler.rescheduleAll("boot")
         assertTrue(shadowOf(am).scheduledAlarms.any { it.triggerAtTime == t.nextRunAt })
